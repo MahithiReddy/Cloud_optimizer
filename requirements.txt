@@ -1,15 +1,22 @@
-boto3>=1.28.0
-openai>=1.0.0
-matplotlib>=3.5.0
-plotly>=5.0.0
-pytest>=7.0.0
-pandas>=1.5.0
-numpy>=1.21.0
-schedule>=1.1.0
-python-dotenv>=1.0.0
-faker>=15.0.0
-fastapi>=0.100.0
-uvicorn>=0.23.0
-streamlit>=1.25.0
-requests>=2.31.0
-pydantic>=2.0.0
+boto3==1.34.0
+botocore==1.34.0
+
+python-dotenv==1.0.1
+pandas==2.2.2
+numpy==1.26.4
+pydantic==2.7.4
+
+# LangChain (stable combo)
+langchain==0.2.16
+langchain-core==0.2.43
+langchain-openai==0.1.23
+langchain-community==0.2.17
+
+# IMPORTANT FIX
+SQLAlchemy==2.0.29
+greenlet==3.0.3
+
+# Optional UI
+fastapi==0.110.0
+uvicorn==0.29.0
+streamlit==1.35.0

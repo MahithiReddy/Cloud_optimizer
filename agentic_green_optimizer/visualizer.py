@@ -1,12 +1,17 @@
 """
-Visualizer Module
+VISUALIZER - The report creator
 
-Generates graphs and reports of optimization results.
+This module generates graphs and reports showing:
+- Before vs After performance
+- Cost savings achieved
+- Each action's impact
+
+Like creating a presentation for stakeholders!
 """
 
 import logging
-import matplotlib.pyplot as plt
-import plotly.graph_objects as go
+import matplotlib.pyplot as plt  # For graphs
+import plotly.graph_objects as go  # For interactive graphs
 from plotly.subplots import make_subplots
 import pandas as pd
 from typing import Dict, Any, List
@@ -23,10 +28,17 @@ class Visualizer:
     
     def visualize_cycle(self, observations: Dict[str, Any], actions_taken: List[Dict[str, Any]], 
                        verification_results: Dict[str, Any]):
-        """Create visualizations for the optimization cycle."""
-        logger.info("Generating visualizations")
+        """Create visualizations for one optimization cycle.
+        
+        Args:
+            observations: Data BEFORE optimization
+            actions_taken: What we did
+            verification_results: What happened AFTER
+        """
+        logger.info("Creating visualizations of optimization results")
         
         try:
+            # Create different types of graphs
             self._create_metrics_plot(observations, verification_results)
             self._create_cost_savings_plot(actions_taken)
             self._create_performance_impact_plot(verification_results)

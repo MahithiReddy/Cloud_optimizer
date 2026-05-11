@@ -1,22 +1,29 @@
 """
-Streamlit Dashboard for Agentic Green Cloud Optimizer Demo
+DASHBOARD - The visual interface
 
-Real-time visualization of AWS optimization metrics and actions.
+This is what users see in their browser:
+- Real-time metrics (CPU, memory, cost, carbon)
+- List of optimizations done
+- Graphs and charts
+- Buttons to run optimization
+
+Like a car dashboard showing speed, fuel, and engine health!
 """
 
-import streamlit as st
-import requests
-import pandas as pd
-import plotly.graph_objects as go
+import streamlit as st  # Framework for creating web dashboards
+import requests  # For calling the API
+import pandas as pd  # For data tables
+import plotly.graph_objects as go  # For graphs
 import plotly.express as px
 from plotly.subplots import make_subplots
-import time
+import time  # For delays
 from datetime import datetime
 import json
 
-# Configuration
+# Configuration - where is the API server?
 API_BASE_URL = "http://localhost:8000"
 
+# Configure the page appearance
 st.set_page_config(
     page_title="Agentic Green Cloud Optimizer",
     page_icon="☁️",
@@ -24,6 +31,7 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
+# Custom styling - make it look nice
 st.markdown(
     """
     <style>
@@ -45,20 +53,24 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-st.markdown('<div class="big-title">☁️ Agentic Green Cloud Optimizer</div>', unsafe_allow_html=True)
-st.markdown('<div class="sub-title">Live synthetic optimization with cost, performance and sustainability intelligence.</div>', unsafe_allow_html=True)
+# Display the page title
+st.markdown('<div class="big-title">Cloud Optimizer Dashboard</div>', unsafe_allow_html=True)
+st.markdown('<div class="sub-title">Real-time metrics and optimization results.</div>', unsafe_allow_html=True)
 
-# Sidebar
+# Sidebar - controls for the user
 st.sidebar.header("Dashboard Controls")
+# Checkbox - should we auto-refresh?
 auto_refresh = st.sidebar.checkbox("Auto-refresh", value=True)
+# Slider - how often?
 refresh_interval = st.sidebar.slider("Refresh interval (seconds)", 1, 10, 3)
 
 st.sidebar.markdown("---")
+# Button - run optimization now
 run_cycle_now = st.sidebar.button("Run Optimization Cycle Now", key="sidebar_cycle_button")
 
-st.sidebar.info("Use the main panel for visuals and logs. Auto-refresh updates every few seconds.")
+st.sidebar.info("Dashboard auto-updates with live data from the API.")
 
-# Initialize session state
+# Session state - remember data between page refreshes
 if 'metrics_data' not in st.session_state:
     st.session_state.metrics_data = []
 if 'actions_data' not in st.session_state:
@@ -71,7 +83,7 @@ if 'last_fetch' not in st.session_state:
     st.session_state.last_fetch = 0.0
 
 def fetch_data():
-    """Fetch data from FastAPI backend with basic client-side caching."""
+    """Fetch data from API backend"""
     now = time.time()
     # Avoid repeated requests between auto-refresh reruns if called more than once quickly
     if now - st.session_state.last_fetch < refresh_interval and st.session_state.summary:

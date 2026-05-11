@@ -1,53 +1,322 @@
-# Agentic Green Cloud Optimizer on AWS
+# Agentic Green Cloud Optimizer - LangChain Version 2.0
 
-An autonomous AI agent that continuously monitors AWS infrastructure and optimizes for **cost**, **performance**, and **energy efficiency** while maintaining safety guardrails.
-
-## Overview
-
-This project implements an autonomous cloud optimization system that acts as a "junior cloud engineer that never sleeps," following the **OODA (Observe, Orient, Decide, Act)** loop for continuous AWS infrastructure optimization.
-
-**Phase 1 (Current):** Demo with synthetic AWS-like data, FastAPI backend, Streamlit dashboard  
-**Phase 2 (Planned):** Real AWS integration via boto3, CloudWatch, Cost Explorer, EC2, Auto Scaling, ECS
-
----
+An autonomous AI agent system using **LangChain** that continuously monitors AWS infrastructure and optimizes for **cost**, **performance**, and **energy efficiency** with minimal code and maximum LLM intelligence.
 
 ## Architecture
 
-The agent is composed of modular, independent components:
+### LangChain Agent Framework
+
+Six specialized agents working in sequence, each powered by LLM prompts:
 
 ```
-┌─────────────┐
-│  Observer   │ ← Gathers metrics, costs, infrastructure state
-└──────┬──────┘
-       ↓
-┌─────────────┐
-│  Thinker    │ ← Analyzes data, generates optimization insights
-└──────┬──────┘
-       ↓
-┌─────────────┐
-│  Planner    │ ← Creates action plans with risk assessment
-└──────┬──────┘
-       ↓
-┌─────────────┐
-│   Actor     │ ← Executes optimization actions
-└──────┬──────┘
-       ↓
-┌─────────────┐
-│  Verifier   │ ← Validates results, auto-rollback if degradation
-└──────┬──────┘
-       ↓
-┌─────────────┐
-│  Learner    │ ← Stores outcomes for future optimization
-└─────────────┘
+┌──────────────────────────────────────────────────────────┐
+│           ORCHESTRATOR (main.py)                          │
+│    Coordinates all agents in optimization cycle          │
+└──────────────────────────────────────────────────────────┘
+          ↓
+┌──────────────────────────────────────────────────────────┐
+│ OBSERVER AGENT                                           │
+│ • Inputs: Trigger signal                                 │
+│ • LLM Prompt: "Gather all infrastructure data"          │
+│ • Tools: get_infrastructure_state, get_metrics,         │
+│          get_costs, estimate_carbon_footprint           │
+│ • Output: Current infrastructure state report           │
+└──────────────────────────────────────────────────────────┘
+          ↓
+┌──────────────────────────────────────────────────────────┐
+│ THINKER AGENT                                            │
+│ • Inputs: Observations from Observer                    │
+│ • LLM Prompt: "What optimization opportunities exist?" │
+│ • Tool Access: (read-only analysis)                     │
+│ • Output: List of insights with recommendations         │
+└──────────────────────────────────────────────────────────┘
+          ↓
+┌──────────────────────────────────────────────────────────┐
+│ PLANNER AGENT                                            │
+│ • Inputs: Insights from Thinker                         │
+│ • LLM Prompt: "Create safe, executable action plan"     │
+│ • Tool Access: (planning analysis)                      │
+│ • Output: Ordered action plan with risk assessment      │
+└──────────────────────────────────────────────────────────┘
+          ↓
+┌──────────────────────────────────────────────────────────┐
+│ ACTOR AGENT                                              │
+│ • Inputs: Action plan from Planner                      │
+│ • LLM Prompt: "Execute actions using tools"             │
+│ • Tools: @tool functions (resize_instance,              │
+│          adjust_autoscaling_group, terminate_idle,      │
+│          purchase_reserved_instances)                   │
+│ • Output: Execution results                             │
+└──────────────────────────────────────────────────────────┘
+          ↓
+┌──────────────────────────────────────────────────────────┐
+│ VERIFIER AGENT                                           │
+│ • Inputs: Execution results + pre-observations          │
+│ • LLM Prompt: "Did optimization work? Check results"   │
+│ • Tools: verify_instance_health, compare_metrics        │
+│ • Output: Pass/Fail verdict + rollback recommendations  │
+└──────────────────────────────────────────────────────────┘
+          ↓
+┌──────────────────────────────────────────────────────────┐
+│ LEARNER AGENT                                            │
+│ • Inputs: Verification results from cycle               │
+│ • LLM Prompt: "What did we learn? Extract patterns"    │
+│ • Storage: Persistent knowledge base (JSON)             │
+│ • Output: Structured learning for future decisions      │
+└──────────────────────────────────────────────────────────┘
 ```
 
-### Components
+## Key Improvements
 
-| Component | Purpose | Input | Output |
-|-----------|---------|-------|--------|
-| **observer.py** | Collects infrastructure metrics and costs | Cloud APIs | Observations (metrics, costs, carbon) |
-| **thinker.py** | Analyzes data, generates optimization insights | Observations | Insights with expected_savings estimates |
-| **planner.py** | Converts insights to executable action plans | Insights | Action plan with estimated_savings |
+### ✅ Less Code, More Prompts
+
+- **Old approach:** 800+ lines of hard-coded optimization logic
+- **New approach:** ~200 lines total codebase + LLM intelligence via prompts
+- All decision-making delegated to LLM via system prompts
+
+### ✅ LangChain Agent Framework
+
+- Uses `langchain_core.agents.create_tool_calling_agent`
+- All AWS operations wrapped in `@tool` decorator
+- Automatic tool calling and result handling
+- Full conversation history for context
+
+### ✅ Real AWS Integration
+
+All agents execute against **real AWS accounts**:
+- EC2 instances, Auto Scaling Groups, ECS clusters
+- CloudWatch metrics, Cost Explorer
+- Real-time cost optimization
+- Actual infrastructure changes with safety checks
+
+### ✅ Minimal Coupling
+
+Each agent is independent:
+- No shared state except via LangChain memory
+- Agents can be updated/modified without affecting others
+- Easy to add new agents
+
+## File Structure
+
+```
+├── src/
+│   ├── main.py                 # Orchestrator (minimal, clean)
+│   └── __init__.py
+├── agentic_green_optimizer/
+│   ├── agents.py              # 6 LangChain agents + prompts
+│   ├── tools.py               # @tool decorated AWS functions
+│   ├── __init__.py            # Exports
+│   └── (old files removed - logic moved to LLM prompts)
+├── requirements.txt           # LangChain + AWS dependencies
+├── .env                       # AWS + LLM credentials
+└── knowledge_base.json        # Learning storage (auto-created)
+```
+
+## Installation
+
+### 1. Install Dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### 2. Configure AWS Credentials
+
+Set in `.env`:
+```
+AWS_REGION=us-east-1
+AWS_ACCESS_KEY_ID=your_key
+AWS_SECRET_ACCESS_KEY=your_secret
+```
+
+Or use IAM roles if running on EC2.
+
+### 3. Configure LLM
+
+**Option A: Azure OpenAI** (Recommended)
+```
+AZURE_OPENAI_API_KEY=your_key
+AZURE_OPENAI_ENDPOINT=your_endpoint
+AZURE_OPENAI_DEPLOYMENT_NAME=gpt-4
+```
+
+**Option B: OpenAI**
+```
+OPENAI_API_KEY=your_key
+```
+
+## Usage
+
+### Run One Optimization Cycle
+
+```bash
+# Simulation mode (fake data, no AWS changes)
+python -m src.main --simulation --once
+
+# Real AWS mode
+python -m src.main --once
+```
+
+### Run Continuous Optimization
+
+```bash
+# Default: Check every 5 minutes
+python -m src.main
+
+# Custom interval (30 minutes)
+python -m src.main --interval 1800
+```
+
+## How It Works
+
+### One Complete Cycle:
+
+1. **OBSERVER**: Gathers EC2 instances, metrics, costs, carbon footprint
+2. **THINKER**: LLM analyzes and finds optimization opportunities
+3. **PLANNER**: LLM creates safe action plan, ordered by risk
+4. **ACTOR**: LLM executes actions using AWS tools
+5. **VERIFIER**: LLM checks if optimization worked
+6. **LEARNER**: LLM extracts learning, stores in knowledge base
+
+### Agent Prompts Drive Decisions
+
+Instead of 200 lines of if/else logic:
+
+```python
+# Old approach
+if cpu_util < 10 and instance_type == 't3.xlarge':
+    new_type = 't3.medium'
+    estimated_savings = 45
+    # ... 50 more lines
+
+# New approach
+prompt = """Given metrics showing CPU at 5%, recommend downsizing.
+Return: {type: resize, target: i-xxx, new_type: t3.medium, savings: 45}"""
+response = llm.invoke(prompt)  # LLM decides based on best practices
+```
+
+## Features
+
+###  Implemented
+
+- [x] LangChain agent orchestration
+- [x] Real AWS integration (EC2, CloudWatch, Cost Explorer)
+- [x] 10 AWS tools wrapped in @tool decorator
+- [x] Cost optimization (resize, terminate, Reserved Instances)
+- [x] Performance optimization (scaling, metrics analysis)
+- [x] Carbon footprint tracking
+- [x] Automatic rollback on degradation
+- [x] Knowledge base learning
+- [x] Simulation mode for testing
+- [x] Comprehensive logging
+
+###  Roadmap
+
+- [ ] Multi-region optimization
+- [ ] Custom metrics integration
+- [ ] Slack/Email notifications
+- [ ] Web dashboard
+- [ ] Tag-based filtering
+- [ ] Advanced cost forecasting
+
+## Configuration
+
+All settings in `.env`:
+
+| Setting | Default | Purpose |
+|---------|---------|---------|
+| `SIMULATION_MODE` | false | Use fake data instead of AWS |
+| `AWS_REGION` | us-east-1 | AWS region for agents |
+| `OPTIMIZATION_INTERVAL_SECONDS` | 300 | Time between cycles |
+| `LLM_TEMPERATURE` | 0.3 | LLM creativity (lower = more deterministic) |
+| `LOG_LEVEL` | INFO | Logging verbosity |
+
+## Troubleshooting
+
+### LLM Connection Issues
+
+```
+Error: OpenAI API key not found
+```
+
+→ Set `AZURE_OPENAI_API_KEY` or `OPENAI_API_KEY` in `.env`
+
+### AWS Authentication Issues
+
+```
+Error: Unable to connect to AWS
+```
+
+→ Verify `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` have EC2, CloudWatch, Cost Explorer permissions
+
+### No Optimization Insights Generated
+
+→ Check infrastructure has underutilized resources (CPU < 10% or > 80%)
+
+## Architecture Philosophy
+
+**Prompt-Driven vs. Code-Driven:**
+
+| Aspect | Old | New |
+|--------|-----|-----|
+| Optimization logic | Hard-coded in Python | LLM-driven via prompts |
+| Adding new optimization | Modify code + test | Update system prompt |
+| Decision making | Rule-based | LLM intelligence |
+| Adaptation | Requires redeployment | Prompt update (hot-swap) |
+| Lines of code | 1500+ | ~400 |
+| Maintenance | High (complex logic) | Low (LLM handles it) |
+
+## Monitoring
+
+### Real-time Logs
+
+```bash
+tail -f optimization.log
+```
+
+### Knowledge Base
+
+```bash
+cat knowledge_base.json | jq . | less
+```
+
+View all past optimization cycles and what the system learned.
+
+## API Reference
+
+### Tools Available to Agents
+
+#### Observer Tools
+- `get_infrastructure_state()` → Dict of instances, ASGs, clusters
+- `get_metrics(instance_ids)` → CPU, memory, disk metrics
+- `get_costs(days)` → Cost breakdown by service
+- `estimate_carbon_footprint(region)` → kg CO2 estimate
+
+#### Actor Tools
+- `resize_instance(instance_id, new_type)` → Downsize/upsize
+- `adjust_autoscaling_group(asg_name, ...)` → Scale capacity
+- `terminate_idle_instance(instance_id)` → Remove unused
+- `purchase_reserved_instances(type, count, term)` → Buy RIs
+
+#### Verifier Tools
+- `verify_instance_health(instance_id)` → Health checks
+- `compare_metrics(instance_id, metric_type)` → Before/after comparison
+
+## Contributing
+
+To modify agent behavior:
+
+1. Edit the system prompt in the agent class (e.g., `Thinker.think()`)
+2. Test with `--simulation --once`
+3. Deploy to real AWS with confidence - fewer code changes = fewer bugs
+
+## License
+
+Open source - modify and extend as needed.
+
+---
+
+**Built with LangChain + AWS for autonomous cloud optimization**
 | **actor.py** | Executes optimization actions | Actions | Action results with status |
 | **verifier.py** | Verifies action impact, initiates rollback if needed | Actions + metrics | Verification results |
 | **learner.py** | Stores knowledge for continuous improvement | Verification results | Knowledge base (JSON) |
@@ -58,7 +327,7 @@ The agent is composed of modular, independent components:
 
 ## Features
 
-### ✅ Phase 1 (Demo - Synthetic Data)
+###  Phase 1 (Demo - Synthetic Data)
 - **Multi-objective optimization:** Cost reduction, performance maintenance, carbon footprint tracking
 - **Synthetic data generation:** CPU, GPU, memory, network, cost, energy, carbon emissions
 - **FastAPI backend:** REST endpoints for metrics, actions, logs, dashboard data
@@ -71,7 +340,7 @@ The agent is composed of modular, independent components:
 - **Modular architecture:** Easy to swap components or extend functionality
 - **Unit tests:** Basic test coverage for core modules
 
-### 🔄 Phase 2 (Planned - Real AWS)
+###  Phase 2 (Planned - Real AWS)
 - Real AWS integration via boto3
 - CloudWatch metrics collection
 - AWS Cost Explorer for actual cost data
